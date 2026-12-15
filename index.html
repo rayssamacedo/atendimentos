@@ -3,10 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Portal Clínico - Gestão de Atendimentos</title>
+    <title>Gestão Clínica — Atendimentos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
     <style>
         html, body {
             overflow-x: hidden;
@@ -14,145 +28,162 @@
             touch-action: manipulation;
             -webkit-text-size-adjust: 100%;
         }
-        .dot { transition: all 0.3s ease-in-out; }
-        input:checked ~ .dot { transform: translateX(100%); background-color: #ef4444; }
-        input:checked ~ .block { background-color: #fee2e2; border-color: #fca5a5; }
+        .dot { transition: all 0.25s ease-in-out; }
+        input:checked ~ .dot { transform: translateX(100%); background-color: #e11d48; }
+        input:checked ~ .block { background-color: #ffe4e6; border-color: #fda4af; }
     </style>
 </head>
-<body class="bg-slate-100 min-h-screen p-3 sm:p-6 md:p-8 font-sans">
+<body class="bg-stone-50 text-slate-800 min-h-screen p-3 sm:p-6 md:p-8 antialiased">
 
     <!-- TELA DE BLOQUEIO / LOGIN INICIAL -->
     <div id="tela-bloqueio" class="min-h-[85vh] flex items-center justify-center px-2">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 sm:p-8 shadow-md border border-slate-200 text-center">
-            <div class="w-12 h-12 bg-teal-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-7 sm:p-8 shadow-sm border border-stone-200/90 text-center">
+            <div class="w-12 h-12 bg-teal-900 text-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
             </div>
-            <h1 class="text-xl font-extrabold text-slate-800">Portal Clínico</h1>
-            <p class="text-xs text-slate-500 mt-1 mb-6">Acesso restrito à psicóloga responsável.</p>
+            <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">Gestão Clínica</h1>
+            <p class="text-xs text-slate-500 mt-1 mb-6">Acesso restrito aos atendimentos e pagamentos.</p>
 
             <input
                 type="password"
                 id="input-senha-inicial"
-                placeholder="Digite a senha de acesso"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 mb-3 focus:outline-none focus:border-teal-600 text-base text-center"
+                placeholder="Senha de acesso"
+                class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50/60 mb-3 focus:outline-none focus:bg-white focus:border-teal-600 text-base text-center transition-colors"
                 onkeydown="if(event.key==='Enter') autenticarAdmin()"
             >
             <button
                 id="btn-entrar-inicial"
                 onclick="autenticarAdmin()"
-                class="w-full bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl shadow-sm transition-all"
+                class="w-full bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-2xl shadow-xs transition-all"
             >
-                Acessar Consultório
+                Acessar Painel
             </button>
-            <p id="msg-erro-login" class="text-red-500 text-xs font-semibold mt-3 hidden"></p>
+            <p id="msg-erro-login" class="text-rose-600 text-xs font-semibold mt-3 hidden"></p>
         </div>
     </div>
 
-    <!-- CONTEÚDO PRINCIPAL (OCULTO ATÉ AUTENTICAR) -->
-    <div id="app-conteudo" class="hidden max-w-5xl mx-auto">
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div id="app-conteudo" class="hidden max-w-5xl mx-auto space-y-5">
         <!-- Cabeçalho -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between mb-5 gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
-            <div class="flex items-center justify-between md:block">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white px-5 py-4 sm:px-6 sm:py-5 rounded-3xl border border-stone-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
                 <div>
                     <div class="flex items-center gap-2.5">
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Gestão Clínica</h1>
-                        <span class="bg-teal-100 text-teal-800 text-[10px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider border border-teal-300">Atendimentos</span>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">Gestão Clínica</h1>
+                        <span class="bg-teal-50 text-teal-800 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border border-teal-200/80 tracking-wide">Atendimentos</span>
                     </div>
-                    <p class="text-slate-500 text-xs sm:text-sm font-medium mt-0.5">Controle de Atendimentos, Contratos e Pagamentos</p>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-0.5">Atendimentos, contratos e datas de pagamento</p>
                 </div>
-                <button onclick="bloquearPainel()" class="md:hidden bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase tracking-wider px-3 py-2 rounded-xl transition-all">
+                <button onclick="bloquearPainel()" class="sm:hidden bg-stone-100 hover:bg-stone-200 text-slate-600 font-bold text-[11px] uppercase tracking-wider px-3 py-2 rounded-xl transition-colors">
                     Sair
                 </button>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 gap-2">
-                    <label class="font-semibold text-slate-600 uppercase text-[10px] tracking-wider shrink-0">Paciente:</label>
-                    <select id="select-paciente" onchange="renderizarDados()" class="bg-transparent border-none focus:ring-0 text-teal-700 font-bold cursor-pointer text-base outline-none flex-1 min-w-0">
-                        <option value="TODOS">Todos os Pacientes</option>
-                    </select>
-                    <button
-                        type="button"
-                        onclick="abrirModalResumoPaciente()"
-                        title="Resumo e estatísticas do paciente"
-                        class="bg-white hover:bg-teal-50 border border-slate-200 text-base px-2 py-1 rounded-lg shadow-2xs transition-all shrink-0 leading-none"
-                    >
-                        📊
-                    </button>
-                </div>
+            <div class="flex items-center gap-2.5">
+                <button
+                    onclick="abrirModalAtendimento()"
+                    class="flex-1 sm:flex-none justify-center bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-2xl shadow-xs transition-all flex items-center gap-1.5"
+                >
+                    <span>+ Novo Atendimento</span>
+                </button>
 
-                <div class="flex items-center gap-2">
-                    <button onclick="abrirModalAtendimento()" class="flex-1 sm:flex-none justify-center bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
-                        + Novo Atendimento
-                    </button>
-
-                    <button onclick="bloquearPainel()" class="hidden md:inline-flex bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider px-3.5 py-3 rounded-xl transition-all">
-                        Sair
-                    </button>
-                </div>
+                <button
+                    onclick="bloquearPainel()"
+                    class="hidden sm:inline-flex bg-stone-100 hover:bg-stone-200 text-slate-600 font-bold text-xs uppercase tracking-wider px-3.5 py-3 rounded-2xl transition-colors"
+                >
+                    Sair
+                </button>
             </div>
-        </div>
+        </header>
 
-        <!-- Painel de Atendimentos -->
-        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
-            <!-- Barra de Filtros e PDF -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-5 gap-4 pb-4 border-b border-slate-100">
-                <div class="flex items-center justify-between gap-3 flex-wrap">
-                    <div class="flex items-center">
-                        <span class="w-2 h-6 bg-teal-500 rounded mr-2.5"></span>
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">Histórico de Atendimentos</h2>
+        <!-- Painel Principal -->
+        <section class="bg-white p-4 sm:p-6 rounded-3xl border border-stone-200/80 shadow-xs space-y-5">
+            <!-- Barra de Filtros Limpa (Paciente, Contrato, Período e Pendentes) -->
+            <div class="flex flex-col gap-3 pb-4 border-b border-stone-100">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2 h-5 bg-teal-600 rounded-full"></span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">Histórico de Atendimentos</h2>
+                    </div>
+                    <span id="contador-atendimentos" class="text-xs font-semibold text-slate-500 bg-stone-100 px-3 py-1 rounded-full">0 atendimentos</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+                    <!-- Filtro Paciente + Resumo -->
+                    <div class="lg:col-span-4 flex items-center bg-stone-50/90 border border-stone-200/90 rounded-2xl px-3 py-1.5 gap-2">
+                        <label for="select-paciente" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Paciente</label>
+                        <select id="select-paciente" onchange="renderizarDados()" class="bg-transparent text-sm font-bold text-teal-800 outline-none flex-1 min-w-0 cursor-pointer py-1">
+                            <option value="TODOS">Todos os Pacientes</option>
+                        </select>
+                        <button
+                            type="button"
+                            onclick="abrirModalResumoPaciente()"
+                            title="Resumo financeiro e frequência do paciente"
+                            class="bg-white hover:bg-teal-50 border border-stone-200/80 text-sm px-2 py-1 rounded-xl transition-colors shrink-0 leading-none"
+                        >
+                            📊
+                        </button>
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <select id="filtro-contrato" onchange="renderizarDados()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-teal-500">
-                            <option value="TODOS">Todos os Contratos</option>
+                    <!-- Filtro Contrato -->
+                    <div class="lg:col-span-3 flex items-center bg-stone-50/90 border border-stone-200/90 rounded-2xl px-3 py-1.5 gap-2">
+                        <label for="filtro-contrato" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Contrato</label>
+                        <select id="filtro-contrato" onchange="renderizarDados()" class="bg-transparent text-sm font-semibold text-slate-700 outline-none flex-1 min-w-0 cursor-pointer py-1">
+                            <option value="TODOS">Todos</option>
                         </select>
-                        <span id="contador-atendimentos" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 atendimentos</span>
+                    </div>
+
+                    <!-- Filtro Período (Mês/Ano) -->
+                    <div class="lg:col-span-3 flex items-center bg-stone-50/90 border border-stone-200/90 rounded-2xl px-3 py-1.5 gap-2">
+                        <label for="filtro-periodo" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Período</label>
+                        <select id="filtro-periodo" onchange="renderizarDados()" class="bg-transparent text-sm font-semibold text-slate-700 outline-none flex-1 min-w-0 cursor-pointer py-1">
+                            <option value="TODOS">Todos os períodos</option>
+                        </select>
+                    </div>
+
+                    <!-- Switch Pendentes -->
+                    <div class="lg:col-span-2 flex items-center justify-between bg-stone-50/90 border border-stone-200/90 rounded-2xl px-3.5 py-2">
+                        <label for="check-pendentes" class="cursor-pointer select-none flex items-center justify-between w-full gap-2">
+                            <span class="font-bold text-slate-600 text-xs">Pendentes</span>
+                            <div class="relative shrink-0">
+                                <input type="checkbox" id="check-pendentes" onchange="renderizarDados()" class="sr-only">
+                                <div class="block bg-stone-200 w-9 h-5 rounded-full border border-stone-300"></div>
+                                <div class="dot absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full shadow-xs"></div>
+                            </div>
+                        </label>
                     </div>
                 </div>
-                
-                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
-                    <!-- Switch Pendentes -->
-                    <label class="flex items-center justify-between sm:justify-start cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="mr-2 font-bold text-slate-600 text-xs">Pendentes</span>
-                        <div class="relative">
-                            <input type="checkbox" id="check-pendentes" onchange="renderizarDados()" class="sr-only">
-                            <div class="block bg-gray-200 w-9 h-5 rounded-full border border-gray-300"></div>
-                            <div class="dot absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full shadow"></div>
-                        </div>
-                    </label>
 
-                    <!-- Input Valor Padrão caso novo atendimento não informe -->
-                    <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5" title="Valor padrão sugerido ao cadastrar">
+                <!-- Linha secundária discreta: Valor padrão, Logo e PDF -->
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    <div class="flex items-center bg-stone-50 border border-stone-200/80 rounded-xl px-3 py-1.5" title="Valor padrão sugerido ao cadastrar novo atendimento">
                         <span class="text-slate-400 text-xs font-bold mr-1">R$</span>
-                        <input type="number" id="valor-padrao" placeholder="Valor padrão" min="0" step="0.01" value="120" class="bg-transparent text-base sm:text-xs font-bold text-slate-700 w-full sm:w-20 outline-none border-none p-0 focus:ring-0" />
+                        <input type="number" id="valor-padrao" placeholder="Padrão" min="0" step="0.01" value="120" class="bg-transparent text-xs font-bold text-slate-700 w-16 outline-none" />
                     </div>
 
-                    <!-- Upload Logo PDF + Botão Remover -->
-                    <div class="flex items-center bg-slate-100 rounded-xl border border-slate-200 overflow-hidden">
-                        <label class="flex-1 cursor-pointer hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2.5 transition-all flex items-center justify-center gap-1.5" title="Incluir logomarca no PDF">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="flex items-center bg-stone-50 rounded-xl border border-stone-200/80 overflow-hidden">
+                        <label class="cursor-pointer hover:bg-stone-100 text-slate-600 font-semibold text-xs px-3 py-1.5 transition-colors flex items-center gap-1.5" title="Anexar logomarca no PDF">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                            <span id="label-logo" class="truncate">Logo PDF</span>
+                            <span id="label-logo">Logo PDF</span>
                             <input type="file" id="input-logo" accept="image/png, image/jpeg" onchange="carregarLogo(event)" class="hidden" />
                         </label>
                         <button
                             type="button"
                             id="btn-remover-logo"
                             onclick="removerLogo()"
-                            class="hidden px-2.5 py-2.5 text-red-500 hover:bg-red-50 hover:text-red-700 border-l border-slate-200 font-black text-xs transition-all"
-                            title="Remover logomarca anexada"
+                            class="hidden px-2 py-1.5 text-rose-500 hover:bg-rose-50 border-l border-stone-200 font-bold text-xs transition-colors"
+                            title="Remover logomarca"
                         >
                             ×
                         </button>
                     </div>
 
-                    <!-- Botão Gerar PDF -->
-                    <button onclick="gerarPDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider px-3.5 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button onclick="gerarPDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider px-3.5 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                         <span>PDF</span>
@@ -160,63 +191,73 @@
                 </div>
             </div>
 
-            <!-- VISÃO MOBILE: Cards responsivos -->
+            <!-- VISÃO MOBILE: Cards -->
             <div id="lista-cards-mobile" class="md:hidden space-y-3"></div>
 
-            <!-- VISÃO DESKTOP: Tabela limpa em largura total -->
+            <!-- VISÃO DESKTOP: Tabela -->
             <div class="hidden md:block">
                 <table class="w-full text-left text-sm text-slate-600">
                     <thead>
-                        <tr class="text-slate-400 uppercase text-[10px] tracking-widest border-b border-slate-100">
-                            <th class="py-3 px-2">Data</th>
-                            <th class="py-3 px-2">Contrato</th>
-                            <th id="th-paciente" class="py-3 px-2">Paciente</th>
-                            <th class="py-3 px-2 text-right">Valor</th>
-                            <th class="py-3 px-2 text-right">Status / Pgto</th>
-                            <th class="py-3 px-2 text-right">Ações</th>
+                        <tr class="text-slate-400 uppercase text-[10px] font-bold tracking-wider border-b border-stone-100">
+                            <th class="py-3 px-3">Atendimento</th>
+                            <th class="py-3 px-3">Contrato</th>
+                            <th id="th-paciente" class="py-3 px-3">Paciente</th>
+                            <th class="py-3 px-3 text-right">Valor</th>
+                            <th class="py-3 px-3 text-right">Pagamento</th>
+                            <th class="py-3 px-3 text-right">Ações</th>
                         </tr>
                     </thead>
-                    <tbody id="tabela-atendimentos" class="divide-y divide-slate-100"></tbody>
+                    <tbody id="tabela-atendimentos" class="divide-y divide-stone-100/90"></tbody>
                 </table>
             </div>
 
-            <!-- Mensagem quando vazio -->
-            <div id="estado-vazio" class="hidden text-center py-10 text-slate-400 text-sm font-medium">
-                Nenhum atendimento encontrado para este filtro.
+            <!-- Estado Vazio -->
+            <div id="estado-vazio" class="hidden text-center py-12 text-slate-400 text-sm font-medium">
+                Nenhum atendimento encontrado para o filtro selecionado.
             </div>
-        </div>
+        </section>
     </div>
 
     <!-- Modal Registrar Pagamento -->
-    <div id="modal-pagamento" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-gray-100">
-            <span class="text-[10px] font-black uppercase tracking-wider text-teal-700 bg-teal-100 px-2 py-0.5 rounded-md">Confirmar Recebimento</span>
-            <h3 class="text-lg font-extrabold text-slate-800 mt-1 mb-1">Registrar Pagamento</h3>
-            <p id="pag-info-atendimento" class="text-xs text-slate-500 mb-4">-</p>
+    <div id="modal-pagamento" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-stone-100">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/70">Confirmar Recebimento</span>
+            <h3 class="text-lg font-extrabold text-slate-800 mt-2">Registrar Pagamento</h3>
+            <p id="pag-info-atendimento" class="text-xs text-slate-500 mt-0.5 mb-4">-</p>
 
             <input type="hidden" id="pag-row-index">
 
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Valor (R$)</label>
-                    <input
-                        type="number"
-                        id="pag-valor"
-                        step="0.01"
-                        min="0"
-                        placeholder="120,00"
-                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base font-bold text-slate-800 focus:outline-none focus:border-teal-500"
-                    >
+            <div class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Valor (R$)</label>
+                        <input
+                            type="number"
+                            id="pag-valor"
+                            step="0.01"
+                            min="0"
+                            placeholder="120,00"
+                            class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600"
+                        >
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Data do Pagamento</label>
+                        <input
+                            type="date"
+                            id="pag-data"
+                            class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600"
+                        >
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Forma de Pagamento</label>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Forma de Pagamento</label>
                     <input
                         type="text"
                         id="pag-forma"
                         list="lista-formas-pagamento"
-                        placeholder="Ex: Pix, Transferência, Dinheiro..."
-                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                        placeholder="Ex: Pix, Transferência..."
+                        class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600"
                     >
                     <datalist id="lista-formas-pagamento">
                         <option value="Pix">
@@ -229,121 +270,128 @@
             </div>
 
             <div class="flex justify-end gap-2 mt-6">
-                <button onclick="fecharModalPagamento()" class="px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl">Cancelar</button>
-                <button id="btn-confirmar-pagamento" onclick="confirmarPagamentoAtendimento()" class="px-5 py-2.5 text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 rounded-xl">Marcar como Pago (Sim)</button>
+                <button onclick="fecharModalPagamento()" class="px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-stone-100 rounded-xl transition-colors">Cancelar</button>
+                <button id="btn-confirmar-pagamento" onclick="confirmarPagamentoAtendimento()" class="px-5 py-2.5 text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 rounded-xl transition-colors">Confirmar Pagamento</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Resumo / Estatísticas do Paciente -->
-    <div id="modal-resumo" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+    <div id="modal-resumo" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-stone-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-3 mb-4">
                 <div>
-                    <span class="text-[10px] font-black uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">Resumo Financeiro</span>
-                    <h3 id="resumo-nome-paciente" class="text-xl font-extrabold text-slate-800 mt-1">Paciente</h3>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/70">Resumo do Paciente</span>
+                    <h3 id="resumo-nome-paciente" class="text-xl font-extrabold text-slate-800 mt-1.5">Paciente</h3>
                 </div>
                 <button onclick="fecharModalResumoPaciente()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none px-1.5 py-0.5">✕</button>
             </div>
 
             <div class="mb-4">
-                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filtrar por Mês / Ano</label>
-                <select id="resumo-filtro-periodo" onchange="atualizarEstatisticasPaciente()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-700 focus:outline-none focus:border-teal-500">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Período</label>
+                <select id="resumo-filtro-periodo" onchange="atualizarEstatisticasPaciente()" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm font-bold text-slate-700 focus:outline-none focus:border-teal-600">
                     <option value="TODOS">Todos os períodos</option>
                 </select>
             </div>
 
             <div class="grid grid-cols-2 gap-3 mb-4">
-                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                <div class="bg-stone-50 border border-stone-200/70 rounded-2xl p-3.5">
                     <p class="text-[10px] font-bold uppercase text-slate-400">Atendimentos</p>
                     <p id="resumo-total-atendimentos" class="text-xl font-extrabold text-slate-800 mt-0.5">0</p>
                     <p id="resumo-contratos-paciente" class="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">-</p>
                 </div>
 
-                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                <div class="bg-stone-50 border border-stone-200/70 rounded-2xl p-3.5">
                     <p class="text-[10px] font-bold uppercase text-slate-400">Último Atendimento</p>
-                    <p id="resumo-ultima-data-dias" class="text-xl font-extrabold text-teal-600 mt-0.5">-</p>
+                    <p id="resumo-ultima-data-dias" class="text-xl font-extrabold text-teal-700 mt-0.5">-</p>
                     <p id="resumo-ultima-data-str" class="text-[11px] font-semibold text-slate-500 mt-0.5">-</p>
                 </div>
 
-                <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3">
-                    <p class="text-[10px] font-bold uppercase text-emerald-700">Total Pago (Sim)</p>
+                <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-3.5">
+                    <p class="text-[10px] font-bold uppercase text-emerald-700">Total Pago</p>
                     <p id="resumo-valor-recebido" class="text-base font-extrabold text-emerald-700 mt-0.5">R$ 0,00</p>
                     <p id="resumo-qtd-pagos" class="text-[11px] font-semibold text-emerald-600/80 mt-0.5">0 pagos</p>
                 </div>
 
-                <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-3">
-                    <p class="text-[10px] font-bold uppercase text-rose-700">Total Pendente (Não)</p>
+                <div class="bg-rose-50/70 border border-rose-200/70 rounded-2xl p-3.5">
+                    <p class="text-[10px] font-bold uppercase text-rose-700">Total Pendente</p>
                     <p id="resumo-valor-pendente" class="text-base font-extrabold text-rose-700 mt-0.5">R$ 0,00</p>
                     <p id="resumo-qtd-pendentes" class="text-[11px] font-semibold text-rose-600/80 mt-0.5">0 pendentes</p>
                 </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2.5 text-xs">
+            <div class="bg-stone-50 border border-stone-200/70 rounded-2xl p-3.5 space-y-2.5 text-xs">
                 <div class="flex items-start justify-between gap-2">
                     <span class="font-bold text-slate-500 shrink-0">Dia(s) habitual(is):</span>
                     <span id="resumo-dias-preferidos" class="font-extrabold text-slate-800 text-right">-</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60">
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-200/60">
                     <span class="font-bold text-slate-500">Valor médio:</span>
                     <span id="resumo-valor-medio" class="font-bold text-slate-700">-</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60">
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-200/60">
                     <span class="font-bold text-slate-500">Formas de pagamento:</span>
                     <span id="resumo-formas-pgto" class="font-bold text-slate-700 text-right">-</span>
                 </div>
             </div>
 
             <div class="flex justify-end mt-5">
-                <button onclick="fecharModalResumoPaciente()" class="px-5 py-2.5 text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 rounded-xl">Fechar</button>
+                <button onclick="fecharModalResumoPaciente()" class="px-5 py-2.5 text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 rounded-xl transition-colors">Fechar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Cadastrar / Editar Atendimento -->
-    <div id="modal-atendimento" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+    <div id="modal-atendimento" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-stone-100 max-h-[90vh] overflow-y-auto">
             <h3 id="titulo-modal-atendimento" class="text-lg font-extrabold text-slate-800 mb-4">Novo Atendimento</h3>
             <input type="hidden" id="edit-row-index">
-            
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Contrato</label>
-                    <input type="text" id="form-contrato" list="lista-contratos-datalist" placeholder="Ex: CLINICA A, CLINICA B..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-teal-500">
-                    <datalist id="lista-contratos-datalist"></datalist>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Paciente</label>
-                    <input type="text" id="form-paciente" list="lista-pacientes-datalist" placeholder="Nome do paciente" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-teal-500">
-                    <datalist id="lista-pacientes-datalist"></datalist>
+            <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Contrato</label>
+                        <input type="text" id="form-contrato" list="lista-contratos-datalist" placeholder="Ex: CLINICA A" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-teal-600">
+                        <datalist id="lista-contratos-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Paciente</label>
+                        <input type="text" id="form-paciente" list="lista-pacientes-datalist" placeholder="Nome do paciente" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-teal-600">
+                        <datalist id="lista-pacientes-datalist"></datalist>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Data</label>
-                        <input type="date" id="form-data" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-teal-500">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Data do Atendimento</label>
+                        <input type="date" id="form-data" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-teal-600">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Valor (R$)</label>
-                        <input type="number" id="form-valor" step="0.01" min="0" placeholder="120,00" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Valor (R$)</label>
+                        <input type="number" id="form-valor" step="0.01" min="0" placeholder="120,00" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600">
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Forma de Pagamento</label>
-                    <input type="text" id="form-forma-pagamento" list="lista-formas-pagamento" placeholder="Ex: Pix" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-teal-500">
+                <div class="flex items-center justify-between pt-1 bg-stone-50 px-3.5 py-2.5 rounded-2xl border border-stone-200/70">
+                    <label for="form-pago" class="text-sm font-semibold text-slate-700 cursor-pointer">Pagamento realizado?</label>
+                    <input type="checkbox" id="form-pago" onchange="toggleCamposPagamentoModal()" class="w-5 h-5 text-teal-700 rounded border-stone-300 cursor-pointer">
                 </div>
 
-                <div class="flex items-center gap-2.5 pt-1">
-                    <input type="checkbox" id="form-pago" class="w-5 h-5 text-teal-600 rounded border-gray-300">
-                    <label for="form-pago" class="text-sm font-semibold text-slate-700">Pago? (Sim)</label>
+                <div id="box-detalhes-pagamento" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-teal-50/50 p-3.5 rounded-2xl border border-teal-200/70">
+                    <div>
+                        <label class="block text-[10px] font-bold text-teal-900 uppercase mb-1">Data do Pagamento</label>
+                        <input type="date" id="form-data-pagamento" class="w-full px-3 py-2 rounded-xl border border-teal-200/90 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-teal-900 uppercase mb-1">Forma de Pagamento</label>
+                        <input type="text" id="form-forma-pagamento" list="lista-formas-pagamento" placeholder="Ex: Pix" class="w-full px-3 py-2 rounded-xl border border-teal-200/90 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600">
+                    </div>
                 </div>
             </div>
 
             <div class="flex justify-end gap-2 mt-6">
-                <button onclick="fecharModalAtendimento()" class="px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl">Cancelar</button>
-                <button id="btn-salvar-atendimento" onclick="salvarAtendimento()" class="px-5 py-2.5 text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 rounded-xl flex items-center gap-2">Salvar Atendimento</button>
+                <button onclick="fecharModalAtendimento()" class="px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-stone-100 rounded-xl transition-colors">Cancelar</button>
+                <button id="btn-salvar-atendimento" onclick="salvarAtendimento()" class="px-5 py-2.5 text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 rounded-xl transition-colors">Salvar</button>
             </div>
         </div>
     </div>
@@ -355,6 +403,12 @@
         let senhaAdminAtual = '';
         let logoBase64 = localStorage.getItem('portal_psicologia_logo') || null;
         let intervaloAtualizacao = null;
+
+        const NOMES_MESES = {
+            '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr',
+            '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Ago',
+            '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez'
+        };
 
         function atualizarEstadoLogo() {
             const label = document.getElementById('label-logo');
@@ -369,6 +423,14 @@
         }
 
         atualizarEstadoLogo();
+
+        function hojeISO() {
+            const agora = new Date();
+            const ano = agora.getFullYear();
+            const mes = String(agora.getMonth() + 1).padStart(2, '0');
+            const dia = String(agora.getDate()).padStart(2, '0');
+            return `${ano}-${mes}-${dia}`;
+        }
 
         function formatarDataBR(valor) {
             if (!valor) return "";
@@ -394,6 +456,20 @@
             return str;
         }
 
+        function brParaISO(dataBR) {
+            const fmt = formatarDataBR(dataBR);
+            const partes = fmt.split('/');
+            if (partes.length !== 3) return '';
+            return `${partes[2]}-${partes[1]}-${partes[0]}`;
+        }
+
+        function isoParaBR(dataISO) {
+            if (!dataISO) return '';
+            const partes = dataISO.split('-');
+            if (partes.length !== 3) return '';
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
         function parseDataBR(dataBR) {
             const limpa = formatarDataBR(dataBR);
             const partes = limpa.split('/');
@@ -403,6 +479,12 @@
             const ano = parseInt(partes[2], 10);
             if (!dia || !mes || !ano) return null;
             return new Date(ano, mes - 1, dia, 12, 0, 0);
+        }
+
+        function obterChavePeriodo(item) {
+            const dt = parseDataBR(item.data || item.valorData);
+            if (!dt) return '';
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
         }
 
         function parseValor(val) {
@@ -463,7 +545,7 @@
                 mostrarErroLogin('Erro ao conectar com o servidor.');
                 console.error(err);
             } finally {
-                btn.innerText = 'Acessar Consultório';
+                btn.innerText = 'Acessar Painel';
                 btn.disabled = false;
             }
         }
@@ -500,6 +582,7 @@
         }
 
         function popularFiltros() {
+            // 1. Pacientes
             const selectPaciente = document.getElementById('select-paciente');
             const datalistPacientes = document.getElementById('lista-pacientes-datalist');
             const pacientesUnicos = [...new Set(dadosGlobais.map(d => d.paciente || d.aluno).filter(Boolean))].sort();
@@ -509,31 +592,63 @@
             optPacientes += pacientesUnicos.map(nome => `<option value="${nome}" ${nome === pacienteAtual ? 'selected' : ''}>${nome}</option>`).join('');
             selectPaciente.innerHTML = optPacientes;
             datalistPacientes.innerHTML = pacientesUnicos.map(nome => `<option value="${nome}">`).join('');
-
             if (pacienteAtual && pacienteAtual !== 'TODOS' && !pacientesUnicos.includes(pacienteAtual)) {
                 selectPaciente.value = 'TODOS';
             }
 
+            // 2. Contratos
             const selectContrato = document.getElementById('filtro-contrato');
             const datalistContratos = document.getElementById('lista-contratos-datalist');
             const contratosUnicos = [...new Set(dadosGlobais.map(d => d.contrato).filter(Boolean))].sort();
             const contratoAtual = selectContrato.value;
 
-            let optContratos = `<option value="TODOS" ${contratoAtual === 'TODOS' ? 'selected' : ''}>Todos os Contratos</option>`;
+            let optContratos = `<option value="TODOS" ${contratoAtual === 'TODOS' ? 'selected' : ''}>Todos</option>`;
             optContratos += contratosUnicos.map(c => `<option value="${c}" ${c === contratoAtual ? 'selected' : ''}>${c}</option>`).join('');
             selectContrato.innerHTML = optContratos;
             datalistContratos.innerHTML = contratosUnicos.map(c => `<option value="${c}">`).join('');
-
             if (contratoAtual && contratoAtual !== 'TODOS' && !contratosUnicos.includes(contratoAtual)) {
                 selectContrato.value = 'TODOS';
             }
+
+            // 3. Períodos (Mês/Ano)
+            const selectPeriodo = document.getElementById('filtro-periodo');
+            const periodosSet = new Set();
+            dadosGlobais.forEach(d => {
+                const chave = obterChavePeriodo(d);
+                if (chave) periodosSet.add(chave);
+            });
+            const periodosOrdenados = [...periodosSet].sort().reverse();
+            const periodoAtual = selectPeriodo.value;
+
+            let optPeriodos = `<option value="TODOS" ${periodoAtual === 'TODOS' ? 'selected' : ''}>Todos os períodos</option>`;
+            optPeriodos += periodosOrdenados.map(chave => {
+                const [ano, mes] = chave.split('-');
+                return `<option value="${chave}" ${chave === periodoAtual ? 'selected' : ''}>${NOMES_MESES[mes]}/${ano}</option>`;
+            }).join('');
+            selectPeriodo.innerHTML = optPeriodos;
+            if (periodoAtual && periodoAtual !== 'TODOS' && !periodosSet.has(periodoAtual)) {
+                selectPeriodo.value = 'TODOS';
+            }
+        }
+
+        function obterItensFiltrados() {
+            const selecionado = document.getElementById('select-paciente').value;
+            const contratoFiltro = document.getElementById('filtro-contrato').value;
+            const periodoFiltro = document.getElementById('filtro-periodo').value;
+            const apenasPendentes = document.getElementById('check-pendentes').checked;
+
+            return dadosGlobais.filter(i => {
+                const nomePaciente = i.paciente || i.aluno;
+                if (selecionado !== 'TODOS' && nomePaciente !== selecionado) return false;
+                if (contratoFiltro !== 'TODOS' && i.contrato !== contratoFiltro) return false;
+                if (periodoFiltro !== 'TODOS' && obterChavePeriodo(i) !== periodoFiltro) return false;
+                if (apenasPendentes && i.pago) return false;
+                return true;
+            });
         }
 
         function renderizarDados() {
             const selecionado = document.getElementById('select-paciente').value;
-            const contratoFiltro = document.getElementById('filtro-contrato').value;
-            const apenasPendentes = document.getElementById('check-pendentes').checked;
-
             const tAtendimentos = document.getElementById('tabela-atendimentos');
             const cardsMobile = document.getElementById('lista-cards-mobile');
             const thPaciente = document.getElementById('th-paciente');
@@ -549,14 +664,7 @@
             tAtendimentos.innerHTML = '';
             cardsMobile.innerHTML = '';
 
-            const filtrados = dadosGlobais.filter(i => {
-                const nomePaciente = i.paciente || i.aluno;
-                if (selecionado !== 'TODOS' && nomePaciente !== selecionado) return false;
-                if (contratoFiltro !== 'TODOS' && i.contrato !== contratoFiltro) return false;
-                if (apenasPendentes && i.pago) return false;
-                return true;
-            });
-
+            const filtrados = obterItensFiltrados();
             contador.innerText = `${filtrados.length} ${filtrados.length === 1 ? 'atendimento' : 'atendimentos'}`;
 
             if (filtrados.length === 0) {
@@ -567,73 +675,82 @@
             }
 
             filtrados.forEach(i => {
-                const nomePaciente = i.paciente || i.aluno;
-                const dataFormatada = formatarDataBR(i.data || i.valorData);
-                const valorNum = parseValor(i.valor);
-                const valorFmt = formatarMoedaBR(valorNum);
+                const nomePaciente = i.paciente || i.aluno || '-';
+                const dataAtendimento = formatarDataBR(i.data || i.valorData);
+                const dataPagamento = formatarDataBR(i.dataPagamento);
+                const valorFmt = formatarMoedaBR(parseValor(i.valor));
                 const itemJson = encodeURIComponent(JSON.stringify(i));
 
-                let badgeStatus = '';
+                let infoPagamento = '';
                 if (i.pago) {
-                    badgeStatus = `<span class="inline-flex flex-col items-end gap-0.5">
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-700">Sim</span>
-                        ${i.formaPagamento ? `<span class="text-[10px] font-bold text-slate-500">${i.formaPagamento}</span>` : ''}
-                    </span>`;
+                    const linhaDetalhe = [
+                        i.formaPagamento || '',
+                        dataPagamento ? `Pgto ${dataPagamento}` : ''
+                    ].filter(Boolean).join(' • ');
+
+                    infoPagamento = `<div class="inline-flex flex-col items-end gap-0.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200/80">Pago</span>
+                        ${linhaDetalhe ? `<span class="text-[11px] font-medium text-slate-500">${linhaDetalhe}</span>` : ''}
+                    </div>`;
                 } else {
-                    badgeStatus = `<span class="inline-flex flex-col items-end gap-0.5">
+                    infoPagamento = `<div class="inline-flex flex-col items-end gap-0.5">
                         <button
                             type="button"
                             onclick="abrirModalPagamento('${itemJson}')"
-                            title="Clique para marcar como Sim e informar forma de pagamento"
-                            class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-700 hover:bg-rose-200 transition-all cursor-pointer"
-                        >Não</button>
-                        ${i.formaPagamento ? `<span class="text-[10px] font-bold text-slate-400">${i.formaPagamento}</span>` : ''}
-                    </span>`;
+                            title="Clique para registrar pagamento e data"
+                            class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-rose-50 text-rose-700 border border-rose-200/80 hover:bg-rose-100 transition-colors cursor-pointer"
+                        >Pendente</button>
+                        ${i.formaPagamento ? `<span class="text-[11px] text-slate-400">${i.formaPagamento}</span>` : ''}
+                    </div>`;
                 }
 
-                tAtendimentos.innerHTML += `<tr class="hover:bg-slate-50 transition-colors">
-                    <td class="py-3.5 px-2 text-slate-600 font-semibold whitespace-nowrap">${dataFormatada}</td>
-                    <td class="py-3.5 px-2 whitespace-nowrap">
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${i.contrato || '-'}</span>
+                tAtendimentos.innerHTML += `<tr class="hover:bg-stone-50/80 transition-colors">
+                    <td class="py-3.5 px-3 font-semibold text-slate-700 whitespace-nowrap">${dataAtendimento}</td>
+                    <td class="py-3.5 px-3 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 text-slate-600">${i.contrato || '-'}</span>
                     </td>
-                    ${selecionado === 'TODOS' ? `<td class="py-3.5 px-2 font-bold text-teal-700 whitespace-nowrap">${nomePaciente}</td>` : ''}
-                    <td class="py-3.5 px-2 text-right font-extrabold text-slate-800 whitespace-nowrap">${valorFmt}</td>
-                    <td class="py-3.5 px-2 text-right whitespace-nowrap">${badgeStatus}</td>
-                    <td class="py-3.5 px-2 text-right whitespace-nowrap">
-                        <button onclick="abrirModalEditar('${itemJson}')" class="text-teal-700 hover:text-teal-900 font-bold text-xs mr-3">Editar</button>
-                        <button onclick="cancelarAtendimento(${i.rowIndex}, '${nomePaciente.replace(/'/g, "\\'")}', '${dataFormatada}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs">Excluir</button>
+                    ${selecionado === 'TODOS' ? `<td class="py-3.5 px-3 font-bold text-teal-800 whitespace-nowrap">${nomePaciente}</td>` : ''}
+                    <td class="py-3.5 px-3 text-right font-bold text-slate-800 whitespace-nowrap">${valorFmt}</td>
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap">${infoPagamento}</td>
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                        <button onclick="abrirModalEditar('${itemJson}')" class="text-teal-700 hover:text-teal-900 font-semibold text-xs mr-3">Editar</button>
+                        <button onclick="cancelarAtendimento(${i.rowIndex}, '${nomePaciente.replace(/'/g, "\\'")}', '${dataAtendimento}')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs">Excluir</button>
                     </td>
                 </tr>`;
 
-                cardsMobile.innerHTML += `<div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 flex flex-col gap-2.5">
+                cardsMobile.innerHTML += `<div class="bg-stone-50/70 border border-stone-200/80 rounded-2xl p-4 flex flex-col gap-3">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0 flex-wrap">
-                            <span class="text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200 shrink-0">${dataFormatada}</span>
-                            <span class="text-[11px] font-bold text-slate-700 bg-slate-200/70 px-2 py-0.5 rounded-md shrink-0">${i.contrato || '-'}</span>
-                            ${selecionado === 'TODOS' ? `<span class="text-sm font-extrabold text-teal-700 truncate">${nomePaciente}</span>` : ''}
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-bold text-slate-700 bg-white px-2.5 py-0.5 rounded-lg border border-stone-200/80">${dataAtendimento}</span>
+                                <span class="text-[11px] font-semibold text-slate-600 bg-stone-200/60 px-2 py-0.5 rounded-lg">${i.contrato || '-'}</span>
+                            </div>
+                            ${selecionado === 'TODOS' ? `<p class="text-sm font-extrabold text-teal-800 truncate pt-0.5">${nomePaciente}</p>` : ''}
                         </div>
-                        <div class="shrink-0">${badgeStatus}</div>
+                        <div class="shrink-0">${infoPagamento}</div>
                     </div>
 
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                    <div class="flex items-center justify-between pt-2.5 border-t border-stone-200/70">
                         <span class="text-sm font-extrabold text-slate-800">${valorFmt}</span>
-                        <div class="flex items-center gap-3">
-                            <button onclick="abrirModalEditar('${itemJson}')" class="text-teal-700 font-bold text-xs px-2.5 py-1 bg-teal-50 rounded-lg">Editar</button>
-                            <button onclick="cancelarAtendimento(${i.rowIndex}, '${nomePaciente.replace(/'/g, "\\'")}', '${dataFormatada}')" class="text-rose-600 font-bold text-xs px-2.5 py-1 bg-rose-50 rounded-lg">Excluir</button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="abrirModalEditar('${itemJson}')" class="text-teal-700 font-bold text-xs px-3 py-1.5 bg-white border border-stone-200/80 rounded-xl">Editar</button>
+                            <button onclick="cancelarAtendimento(${i.rowIndex}, '${nomePaciente.replace(/'/g, "\\'")}', '${dataAtendimento}')" class="text-rose-600 font-bold text-xs px-3 py-1.5 bg-white border border-stone-200/80 rounded-xl">Excluir</button>
                         </div>
                     </div>
                 </div>`;
             });
         }
 
+        // --- MODAL PAGAMENTO ---
         function abrirModalPagamento(itemEncoded) {
             const item = JSON.parse(decodeURIComponent(itemEncoded));
             const nomePaciente = item.paciente || item.aluno;
             const valorAtual = parseValor(item.valor);
 
             document.getElementById('pag-row-index').value = item.rowIndex;
-            document.getElementById('pag-info-atendimento').innerText = `${nomePaciente} • ${item.contrato || 'Sem contrato'} • ${formatarDataBR(item.data || item.valorData)}`;
+            document.getElementById('pag-info-atendimento').innerText = `${nomePaciente} • Atendimento ${formatarDataBR(item.data || item.valorData)}`;
             document.getElementById('pag-valor').value = valorAtual > 0 ? valorAtual.toFixed(2) : '';
+            document.getElementById('pag-data').value = brParaISO(item.dataPagamento) || hojeISO();
             document.getElementById('pag-forma').value = item.formaPagamento || 'Pix';
             document.getElementById('modal-pagamento').classList.remove('hidden');
             document.getElementById('pag-forma').focus();
@@ -647,6 +764,7 @@
             const rowIndex = document.getElementById('pag-row-index').value;
             const valorRaw = document.getElementById('pag-valor').value.trim();
             const formaPagamento = document.getElementById('pag-forma').value.trim();
+            const dataPgtoISO = document.getElementById('pag-data').value;
 
             if (!valorRaw || isNaN(parseFloat(valorRaw))) {
                 return alert('Informe o valor.');
@@ -667,7 +785,8 @@
                         acao: 'registrar_pagamento',
                         rowIndex: rowIndex,
                         valorPago: parseFloat(valorRaw),
-                        formaPagamento: formaPagamento
+                        formaPagamento: formaPagamento,
+                        dataPagamento: isoParaBR(dataPgtoISO)
                     })
                 });
                 const json = await res.json();
@@ -682,46 +801,38 @@
                 alert('Erro ao salvar pagamento.');
                 console.error(err);
             } finally {
-                btn.innerText = 'Marcar como Pago (Sim)';
+                btn.innerText = 'Confirmar Pagamento';
                 btn.disabled = false;
             }
         }
 
+        // --- MODAL RESUMO DO PACIENTE ---
         function abrirModalResumoPaciente() {
             const paciente = document.getElementById('select-paciente').value;
             if (!paciente || paciente === 'TODOS') {
-                return alert('Selecione um paciente específico no menu superior para ver o resumo.');
+                return alert('Selecione um paciente específico no filtro Paciente para ver o resumo.');
             }
 
             document.getElementById('resumo-nome-paciente').innerText = paciente;
 
             const itensPaciente = dadosGlobais.filter(d => (d.paciente || d.aluno) === paciente);
             const periodosSet = new Set();
-
             itensPaciente.forEach(a => {
-                const dt = parseDataBR(a.data || a.valorData);
-                if (dt) {
-                    const mes = String(dt.getMonth() + 1).padStart(2, '0');
-                    const ano = dt.getFullYear();
-                    periodosSet.add(`${ano}-${mes}`);
-                }
+                const chave = obterChavePeriodo(a);
+                if (chave) periodosSet.add(chave);
             });
-
-            const nomesMeses = {
-                '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr',
-                '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Ago',
-                '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez'
-            };
 
             const periodosOrdenados = [...periodosSet].sort().reverse();
             const selectPeriodo = document.getElementById('resumo-filtro-periodo');
+            const periodoPainel = document.getElementById('filtro-periodo').value;
+
             let optionsPeriodo = `<option value="TODOS">Todos os períodos</option>`;
             optionsPeriodo += periodosOrdenados.map(chave => {
                 const [ano, mes] = chave.split('-');
-                return `<option value="${chave}">${nomesMeses[mes]}/${ano}</option>`;
+                return `<option value="${chave}">${NOMES_MESES[mes]}/${ano}</option>`;
             }).join('');
             selectPeriodo.innerHTML = optionsPeriodo;
-            selectPeriodo.value = 'TODOS';
+            selectPeriodo.value = periodoPainel !== 'TODOS' && periodosSet.has(periodoPainel) ? periodoPainel : 'TODOS';
 
             atualizarEstatisticasPaciente();
             document.getElementById('modal-resumo').classList.remove('hidden');
@@ -736,14 +847,8 @@
             const periodo = document.getElementById('resumo-filtro-periodo').value;
 
             let itens = dadosGlobais.filter(d => (d.paciente || d.aluno) === paciente);
-
             if (periodo !== 'TODOS') {
-                itens = itens.filter(a => {
-                    const dt = parseDataBR(a.data || a.valorData);
-                    if (!dt) return false;
-                    const chave = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-                    return chave === periodo;
-                });
+                itens = itens.filter(a => obterChavePeriodo(a) === periodo);
             }
 
             const totalItens = itens.length;
@@ -820,6 +925,23 @@
             document.getElementById('resumo-formas-pgto').innerText = formasSet.size > 0 ? [...formasSet].join(', ') : '-';
         }
 
+        // --- MODAL CADASTRO / EDIÇÃO ---
+        function toggleCamposPagamentoModal() {
+            const pago = document.getElementById('form-pago').checked;
+            const box = document.getElementById('box-detalhes-pagamento');
+            if (pago) {
+                box.classList.remove('hidden');
+                if (!document.getElementById('form-data-pagamento').value) {
+                    document.getElementById('form-data-pagamento').value = hojeISO();
+                }
+                if (!document.getElementById('form-forma-pagamento').value) {
+                    document.getElementById('form-forma-pagamento').value = 'Pix';
+                }
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
         function abrirModalAtendimento() {
             document.getElementById('titulo-modal-atendimento').innerText = 'Novo Atendimento';
             document.getElementById('edit-row-index').value = '';
@@ -830,11 +952,13 @@
 
             document.getElementById('form-contrato').value = contratoAtual !== 'TODOS' ? contratoAtual : 'CLINICA A';
             document.getElementById('form-paciente').value = pacienteAtual !== 'TODOS' ? pacienteAtual : '';
-            document.getElementById('form-data').value = new Date().toISOString().split('T')[0];
+            document.getElementById('form-data').value = hojeISO();
             document.getElementById('form-valor').value = !isNaN(valorPadrao) && valorPadrao > 0 ? valorPadrao.toFixed(2) : '120.00';
-            document.getElementById('form-forma-pagamento').value = 'Pix';
             document.getElementById('form-pago').checked = false;
+            document.getElementById('form-data-pagamento').value = '';
+            document.getElementById('form-forma-pagamento').value = 'Pix';
 
+            toggleCamposPagamentoModal();
             document.getElementById('modal-atendimento').classList.remove('hidden');
         }
 
@@ -844,17 +968,13 @@
             document.getElementById('edit-row-index').value = item.rowIndex;
             document.getElementById('form-contrato').value = item.contrato || '';
             document.getElementById('form-paciente').value = item.paciente || item.aluno || '';
-
-            const dataFormatada = formatarDataBR(item.data || item.valorData);
-            const partes = dataFormatada.split('/');
-            if (partes.length === 3) {
-                document.getElementById('form-data').value = `${partes[2]}-${partes[1]}-${partes[0]}`;
-            }
-
+            document.getElementById('form-data').value = brParaISO(item.data || item.valorData) || hojeISO();
             document.getElementById('form-valor').value = parseValor(item.valor).toFixed(2);
-            document.getElementById('form-forma-pagamento').value = item.formaPagamento || '';
             document.getElementById('form-pago').checked = Boolean(item.pago);
+            document.getElementById('form-data-pagamento').value = item.pago ? (brParaISO(item.dataPagamento) || hojeISO()) : '';
+            document.getElementById('form-forma-pagamento').value = item.formaPagamento || 'Pix';
 
+            toggleCamposPagamentoModal();
             document.getElementById('modal-atendimento').classList.remove('hidden');
         }
 
@@ -868,15 +988,13 @@
             const paciente = document.getElementById('form-paciente').value.trim();
             const dataISO = document.getElementById('form-data').value;
             const valor = document.getElementById('form-valor').value.trim();
-            const formaPagamento = document.getElementById('form-forma-pagamento').value.trim();
             const pago = document.getElementById('form-pago').checked;
+            const dataPgtoISO = document.getElementById('form-data-pagamento').value;
+            const formaPagamento = document.getElementById('form-forma-pagamento').value.trim();
 
             if (!paciente || !dataISO) {
-                return alert('Preencha pelo menos Paciente e Data.');
+                return alert('Preencha pelo menos Paciente e Data do Atendimento.');
             }
-
-            const [ano, mes, dia] = dataISO.split('-');
-            const dataBR = `${dia}/${mes}/${ano}`;
 
             const btn = document.getElementById('btn-salvar-atendimento');
             btn.innerText = 'Salvando...';
@@ -890,10 +1008,11 @@
                     contrato: contrato,
                     paciente: paciente,
                     aluno: paciente,
-                    data: dataBR,
+                    data: isoParaBR(dataISO),
                     pago: pago,
                     valor: valor !== '' ? parseFloat(valor) : 0,
-                    formaPagamento: formaPagamento
+                    formaPagamento: pago ? formaPagamento : '',
+                    dataPagamento: pago ? isoParaBR(dataPgtoISO || hojeISO()) : ''
                 };
 
                 const res = await fetch(URL_APPS_SCRIPT, {
@@ -913,7 +1032,7 @@
                 alert('Erro de comunicação com a planilha.');
                 console.error(err);
             } finally {
-                btn.innerText = 'Salvar Atendimento';
+                btn.innerText = 'Salvar';
                 btn.disabled = false;
             }
         }
@@ -969,13 +1088,22 @@
 
             const pacienteSelecionado = document.getElementById('select-paciente').value;
             if (!pacienteSelecionado || pacienteSelecionado === 'TODOS') {
-                return alert("Selecione um paciente específico no menu superior para gerar o PDF.");
+                return alert("Selecione um paciente específico no filtro Paciente para gerar o PDF.");
             }
 
-            const pendentes = dadosGlobais.filter(d => (d.paciente || d.aluno) === pacienteSelecionado && !d.pago);
+            const contratoFiltro = document.getElementById('filtro-contrato').value;
+            const periodoFiltro = document.getElementById('filtro-periodo').value;
+
+            const pendentes = dadosGlobais.filter(d => {
+                const nome = d.paciente || d.aluno;
+                if (nome !== pacienteSelecionado || d.pago) return false;
+                if (contratoFiltro !== 'TODOS' && d.contrato !== contratoFiltro) return false;
+                if (periodoFiltro !== 'TODOS' && obterChavePeriodo(d) !== periodoFiltro) return false;
+                return true;
+            });
 
             if (pendentes.length === 0) {
-                alert(`Não há atendimentos pendentes (Pago? = Não) para ${pacienteSelecionado}.`);
+                alert(`Não há atendimentos pendentes para ${pacienteSelecionado} com os filtros atuais.`);
                 return;
             }
 
@@ -983,37 +1111,30 @@
 
             if (logoBase64) {
                 doc.addImage(logoBase64, 'PNG', 160, 12, 35, 18);
-            } else {
-                doc.setDrawColor(220, 220, 220);
-                doc.rect(160, 12, 35, 18);
-                doc.setFontSize(8);
-                doc.setTextColor(180, 180, 180);
-                doc.text("Sua Logo", 171, 22);
-                doc.setTextColor(0, 0, 0);
             }
 
             doc.setFont("helvetica", "bold");
-            doc.setFontSize(18);
+            doc.setFontSize(17);
             doc.text("Demonstrativo de Atendimentos", 14, 20);
 
-            doc.setFontSize(11);
+            doc.setFontSize(10.5);
             doc.setFont("helvetica", "normal");
             doc.text(`Paciente: ${pacienteSelecionado}`, 14, 28);
-            doc.text(`Data de Emissão: ${new Date().toLocaleDateString('pt-BR')}`, 14, 34);
+            doc.text(`Emissão: ${new Date().toLocaleDateString('pt-BR')}`, 14, 34);
 
             const tableRows = pendentes.map(item => [
                 formatarDataBR(item.data || item.valorData),
                 item.contrato || '-',
                 item.formaPagamento || '-',
                 formatarMoedaBR(item.valor),
-                "Não"
+                "Pendente"
             ]);
 
             doc.autoTable({
                 startY: 42,
-                head: [['Data', 'Contrato', 'Forma Pgto', 'Valor', 'Pago?']],
+                head: [['Atendimento', 'Contrato', 'Forma Pgto', 'Valor', 'Status']],
                 body: tableRows,
-                headStyles: { fillColor: [13, 148, 136] },
+                headStyles: { fillColor: [15, 118, 110] },
                 theme: 'striped',
                 margin: { left: 14, right: 14 }
             });
@@ -1021,10 +1142,10 @@
             let finalY = doc.lastAutoTable.finalY + 12;
             doc.setFont("helvetica", "bold");
             doc.setFontSize(11);
-            doc.text(`Total de Atendimentos Pendentes: ${pendentes.length}`, 14, finalY);
+            doc.text(`Atendimentos Pendentes: ${pendentes.length}`, 14, finalY);
 
             finalY += 6;
-            doc.setFontSize(13);
+            doc.setFontSize(12.5);
             doc.setTextColor(190, 18, 60);
             doc.text(`Valor Total Pendente: ${formatarMoedaBR(valorTotalDevido)}`, 14, finalY);
 
