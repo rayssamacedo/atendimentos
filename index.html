@@ -3,6 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Gestão Clínica">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f766e'/%3E%3Cpath d='M96 62v68M62 96h68' stroke='%23ffffff' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f766e'/%3E%3Cpath d='M96 62v68M62 96h68' stroke='%23ffffff' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E">
     <title>Gestão Clínica — Atendimentos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -630,7 +637,6 @@
         }
 
         function popularFiltros() {
-            // 1. Pacientes
             const selectPaciente = document.getElementById('select-paciente');
             const datalistPacientes = document.getElementById('lista-pacientes-datalist');
             const pacientesUnicos = [...new Set(dadosGlobais.map(d => d.paciente || d.aluno).filter(Boolean))].sort();
@@ -644,7 +650,6 @@
                 selectPaciente.value = 'TODOS';
             }
 
-            // 2. Contratos
             const selectContrato = document.getElementById('filtro-contrato');
             const datalistContratos = document.getElementById('lista-contratos-datalist');
             const contratosUnicos = [...new Set(dadosGlobais.map(d => d.contrato).filter(Boolean))].sort();
@@ -658,7 +663,6 @@
                 selectContrato.value = 'TODOS';
             }
 
-            // 3. Períodos (Mês/Ano)
             const selectPeriodo = document.getElementById('filtro-periodo');
             const periodosSet = new Set();
             dadosGlobais.forEach(d => {
@@ -793,7 +797,6 @@
             });
         }
 
-        // --- MODAL PAGAMENTO ---
         function abrirModalPagamento(itemEncoded) {
             const item = JSON.parse(decodeURIComponent(itemEncoded));
             const nomePaciente = item.paciente || item.aluno;
@@ -856,7 +859,6 @@
             }
         }
 
-        // --- MODAL RESUMO DO PACIENTE ---
         function abrirModalResumoPaciente() {
             const paciente = document.getElementById('select-paciente').value;
             if (!paciente || paciente === 'TODOS') {
@@ -975,7 +977,6 @@
             document.getElementById('resumo-formas-pgto').innerText = formasSet.size > 0 ? [...formasSet].join(', ') : '-';
         }
 
-        // --- MODAL CADASTRO / EDIÇÃO ---
         function toggleCamposPagamentoModal() {
             const pago = document.getElementById('form-pago').checked;
             const box = document.getElementById('box-detalhes-pagamento');
